@@ -1,0 +1,130 @@
+# Install and verify an exact package
+
+| Field | Value |
+|---|---|
+| Version | 0.2 |
+| Date | 2026-12-05 |
+| Author | AI assistant; AI-assisted documentation |
+| Status | Maintained technical guide; actual host installation not performed here |
+| Scope | Published 1.12.0 and local 1.13.0 candidate integrity, staging and independent host checks |
+| References | [Wiki](https://github.com/urruegg/frontier-envisioning/wiki/Home), [Packaged host procedure](https://github.com/urruegg/frontier-envisioning/blob/7a534ddb298379aafbc563b9039add354c3ff0f2/plugin/README.md#for-copilot-cowork-how-to-install-this-plugin), [Preflight interface](https://github.com/urruegg/frontier-envisioning/blob/7a534ddb298379aafbc563b9039add354c3ff0f2/plugin/install/prepare_install.py), [Getting started](https://github.com/urruegg/frontier-envisioning/blob/7a534ddb298379aafbc563b9039add354c3ff0f2/docs/getting-started.md#install-in-copilot-cowork) |
+
+Know which bytes you installed and whether the host can actually use them.
+A successful Python preflight verifies files, not a Cowork installation,
+OneDrive sync, permissions or organisation catalogue publication.
+
+## Obtain the right version
+
+For the latest published version, download
+[frontier-envisioning-plugin-1.12.0.zip](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/frontier-envisioning-plugin-1.12.0.zip)
+and its [SHA256SUMS.txt](https://github.com/urruegg/frontier-envisioning/releases/download/v1.12.0/SHA256SUMS.txt).
+Compare the ZIP's actual SHA-256 with that exact checksum row; in PowerShell,
+`Get-FileHash "frontier-envisioning-plugin-1.12.0.zip" -Algorithm SHA256`
+reads the downloaded local file. Keep the published assets immutable.
+The release contains nine skills, with original Preview UX and Factory.
+
+**1.13.0 is unreleased.** A maintainer may provide a newly
+verified local/CI candidate ZIP named `frontier-envisioning-plugin-1.13.0.zip`.
+Require evidence for its exact rebuilt bytes and reviewed source; an older
+hash or passing baseline is not proof. Source maintainers can generate
+`dist/frontier-envisioning-plugin-1.13.0.zip` with
+`python tools/dev.py package` from the repository root, using the
+[existing tooling](https://github.com/urruegg/frontier-envisioning/wiki/Engineering). Generation is not final validation.
+Do not invent a release URL, attach the engineering bundle or substitute a
+repository source archive.
+
+## Preflight before any save
+
+Start a fresh Cowork chat, attach the exact ZIP and request
+**Install the Frontier PlugIn**. Check the actual available host capabilities
+and approval prompts. The following local commands are read-only examples,
+not host calls. First extract the normal ZIP tree through an authorised
+capability into `quarantine/frontier-plugin`; that directory must contain
+`manifest.json`, `install/` and `skills/` directly.
+
+Run from the local workspace root, not `plugin/` in a source checkout:
+
+```powershell
+python quarantine/frontier-plugin/install/prepare_install.py --root quarantine/frontier-plugin
+```
+
+`--root` must identify the actual extracted package. There is no fallback to
+the script's own directory. Require exit 0 and `package_verified=true`.
+Package-only output has `staged_verified=false`, `copy_calls=[]` and null
+skill save sources. This authorises no save.
+
+After actual authorisation, use the available host/workspace filesystem
+capability to stage **all ten complete 1.13.0 skills** as case-exact direct children
+`working/frontier-envisioning`, `working/frontier-context-discovery`,
+`working/frontier-blueprint`, `working/frontier-solution-design`,
+`working/frontier-agent-identity`, `working/frontier-value-case`,
+`working/frontier-process`, `working/frontier-agent-factory` and
+`working/frontier-user-experience` and `working/frontier-workspace`.
+Eight are GA, including optional Process/UX; Factory/Workspace are optional
+Preview. For the immutable 1.12.0 ZIP use its original nine-skill inventory,
+not this candidate list. FinOps is not registered, copied or installed.
+
+Each selected draft must be clean, with no stale/cache/temporary files, and
+must not overlap the package. Preserve unrelated working siblings and user
+configuration; do not perform broad deletion. If Python reads skill trees,
+set `$env:PYTHONDONTWRITEBYTECODE = "1"` before those reads.
+
+```powershell
+python quarantine/frontier-plugin/install/prepare_install.py --root quarantine/frontier-plugin --staged-root working
+```
+
+Require exit 0 and **both** verification booleans true before any save.
+The shared staged root is named exactly `working`; nested package paths
+are never save sources. Every recursive inventory, version and hash must
+match. The budget is at most **20 files besides only root `SKILL.md`**:
+nested `SKILL.md` counts, and unexpected files fail even below the budget.
+Identity has 21 total files/20 extras. Do not edit hashes, rename skills or
+silently filter caches to make a package pass.
+
+## Save, compare, sync and test separately
+
+1. Review and authorise each actual whole-skill save from `working/<name>`
+   to OneDrive `Documents/Cowork/skills/<same name>`. Where the host really
+   exposes `CopyArtifact`, its documented user-surface destination is
+   `skills/<same name>` with recursive whole-skill replacement. Preflight
+   `copy_calls` are guidance strings, not executed calls.
+2. Keep **ten real successful candidate save receipts**. `copied` includes root
+   `SKILL.md`; `skipped` is not an additive count. On decline/failure, stop
+   further saves, record individual outcomes and read the retained old state
+   where possible. Partial installation is not success.
+3. Resolve the actual locally readable installed skills root. For example,
+   after assigning `$installedRoot` to that real directory, run:
+
+   ```powershell
+   python quarantine/frontier-plugin/install/prepare_install.py --root quarantine/frontier-plugin --staged-root working --installed "$installedRoot"
+   ```
+
+   Reconcile every receipt with exact installed inventory/version/hash
+   equality for every skill. `installed_equal` must be true for all ten;
+   null or `installed_problems` means unresolved evidence. `new`, `update`
+   or `reinstall` is advice, not a save receipt. Python still reports
+   installation and sync as `not-verified`.
+4. Verify actual OneDrive sync independently through the available host.
+   Equal local bytes do not prove cloud sync.
+5. Only after sync, start another fresh chat. Collect structure/health and
+   explicit/vague routing evidence for the same ZIP. Try a synthetic
+   Blueprint demo, an identity demo, scoped envisioning, PRD-only and
+   explicitly requested UX and Workspace check/plan. “Set up a repo” should
+   trigger clarification; PRD-only must invoke neither Factory nor Workspace.
+
+Record package, staged drafts, saves, installed equality, sync and fresh-chat
+health as separate results. Missing tools or read access leave the affected
+check unavailable, not passed. Installer exit 1 means invalid files/schema/
+tree/staging; exit 2 means usage or missing explicit-root inventory.
+
+FinOps is not installed and an older copy is not automatically removed.
+Installation grants no financial acknowledgement, source transfer, business
+action or tenant permission. Organisation roll-out needs its own administrator
+review. Public visibility does not clear internal material.
+
+**Back:** [Wiki](https://github.com/urruegg/frontier-envisioning/wiki/Home). **Next:** [prepare the engagement](https://github.com/urruegg/frontier-envisioning/wiki/Method).
+**On failure:** [bounded troubleshooting](https://github.com/urruegg/frontier-envisioning/wiki/Troubleshooting).
+
+---
+
+Source: [reviewed repository document](https://github.com/urruegg/frontier-envisioning/blob/7a534ddb298379aafbc563b9039add354c3ff0f2/docs/wiki/installation.md) at [`7a534dd`](https://github.com/urruegg/frontier-envisioning/commit/7a534ddb298379aafbc563b9039add354c3ff0f2). Published as a documentation mirror on 6 December 2026. Authored content and example commands are unchanged; Wiki navigation and image URLs are adapted.
